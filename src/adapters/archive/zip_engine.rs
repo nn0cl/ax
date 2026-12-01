@@ -58,7 +58,10 @@ pub fn list_zip(archive: &Path) -> Result<Vec<ArchiveMember>, ArchiveError> {
         let entry = zip
             .by_index(i)
             .map_err(|e| ArchiveError::Engine(e.to_string()))?;
-        let name = entry.name().trim_end_matches('/').to_string();
+        let entry_name = entry
+            .name()
+            .map_err(|e| ArchiveError::Engine(e.to_string()))?;
+        let name = entry_name.trim_end_matches('/').to_string();
         if name.is_empty() {
             continue;
         }
@@ -82,7 +85,10 @@ pub fn extract_zip(archive: &Path, dest: &Path) -> Result<(), ArchiveError> {
         let mut entry = zip
             .by_index(i)
             .map_err(|e| ArchiveError::Engine(e.to_string()))?;
-        let raw_name = entry.name().to_string();
+        let raw_name = entry
+            .name()
+            .map_err(|e| ArchiveError::Engine(e.to_string()))?
+            .to_string();
 
         if entry.is_dir() {
             let out = safe_join(dest, raw_name.trim_end_matches('/'))?;
